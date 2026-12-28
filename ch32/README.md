@@ -1,5 +1,9 @@
 # WCH CH32 平台适配
 
+安装后可在 mrX 根目录下的 `platform/README.md` 离线查阅本包说明。
+示例跟随 `main` 分支；可复现构建请将 `main` 换成已验证的完整提交 ID。
+用 `python scripts package status wch,ch32 --check` 检查安装文件。切换平台前先卸载当前平台包。
+
 WCH EVT SDK 共用一个 mrX 平台包。Kconfig 选择 SDK，实际芯片型号、封装、启动文件、链接脚本和引脚由板级工程决定。
 
 当前平台提供 SysTick、高分辨率时钟、中断临界区、诊断输出和断言端口。片上驱动按 mrX
@@ -38,13 +42,13 @@ PR 检查 CH32V003；推送到 `main` 或 `develop`、每日定时（`schedule`�
 CH32V003、CH32V203RBT6 和 CH32V307。PR、push 与默认手动运行使用固定 WCH EVT
 版本，每日定时与手动勾选 `upstream_sdk`（本地加 `--upstream-sdk`）使用官方仓库默认分支最新
 `HEAD`
-检查上游兼容性；本地命令见 [CI 说明](../ci/README.md)。
+检查上游兼容性；本地命令见 [CI 说明](https://github.com/mrXena/platform-wch/blob/main/ci/README.md)。
 
 1. 在包含 `scripts/__main__.py` 的 mrX 目录运行下列命令，然后在 Platform 菜单选择
    SDK。启用片上驱动时，添加板级 HardTree 节点并用 `htc -i` 生成 `mr_hardgen.h`。
 
    ```powershell
-   python scripts package install https://github.com/mrXena/platform-wch.git --ref v1.0.0 --path ch32
+   python scripts package install https://github.com/mrXena/platform-wch.git --ref main --path ch32
    python ./scripts kconfig
    ```
 
