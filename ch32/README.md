@@ -18,6 +18,20 @@ WCH EVT SDK 共用一个 mrX 平台包。Kconfig 选择 SDK，实际芯片型号
 板级 EVT 工程选择对应的设备宏。板级 HTS 按实际芯片和封装声明外设实例、引脚、
 IRQ 和 DMA 请求。每个物理控制器只声明一个节点，IRQ 编号与处理函数按 EVT 启动向量成对填写。
 
+## 目录结构
+
+```text
+ch32/
+├── package.toml                    # 平台名 wch,ch32 与复制规则
+├── include/platform/
+│   ├── Kconfig                     # SDK 家族 choice、取指同步与调试输出配置
+│   └── mr_platform.h               # mr_platform_init 与 CH32 专属辅助接口
+└── platform/
+    ├── platform.c                  # mr_platform_init：初始化时钟端口
+    ├── port/                       # clock、irq、output、assert、cache 端口实现
+    └── drivers/                    # 片上外设 backend
+```
+
 ## 接入 EVT 工程
 
 PR 检查 CH32V003；推送到 `main`、`master` 或 `develop`、每日定时（`schedule`）和手动运行检查
@@ -112,6 +126,28 @@ TIM2–4 使用 PB1 定时器时钟。TIM4 的重装和比较寄存器为 32 位
 V4x7 可接入本页列出的驱动类别，包括 GPIO、USART、SPI、I2C、TMR、PWM、
 ADC、DAC、DMA、内部 Flash、Ethernet、IWDG 和 WWDG。端口时钟掩码使用 V4x7 SDK 的
 `RCC_IOPxEN`，外设实例、引脚复用、DMA 请求和中断向量按具体芯片和封装配置。
+
+## HardTree 命名与资源归属
+
+WCH 适配的 `compatible` 统一为 `wch,ch32-<外设>`，属性统一使用 `wch,` 前缀（`-`
+在头文件中映射为 `_`）：
+
+| 属性形态                                         | 约定                                                                                              |
+|--------------------------------------------------|---------------------------------------------------------------------------------------------------|
+| `wch,gpiox`、`wch,uartx`、`wch,timx` 等          | EVT SDK 外设寄存器实例符号                                                                        |
+| `wch,clock-mask`                                 | RCC 时钟使能位掩码（GPIO 后端使用）                                                               |
+| `wch,clken` / `wch,prepare`                      | 板级 `void function(void)` 回调，负责外设时钟使能；`wch,prepare` 另承担 AFIO 重映射与总线引脚配置 |
+| `wch,irqn` / `wch,irq-handler`                   | EVT 启动向量的 IRQ 编号与处理函数符号，必须成对提供                                               |
+| `wch,irq-priority`                               | PFIC 编码优先级，缺省为 `0`                                                                       |
+| GPIO 引用 `<&gpio节点 pin>`                      | `[phandle, pin]` 元胞，V00x/VM00X 每端口最多 8 位，其余家族最多 16 位                             |
+| DMA 引用 `<&dma节点 channel>`                    | `[phandle, channel]` 元胞，`channel` 与请求映射数组下标一致                                       |
+| 数字掩码属性（`wch,exti-mask`、`exist-mask` 等） | 整数掩码，缺省值见下文各外设章节                                                                  |
+
+复用引脚通过 `mr_ch32_gpio_pin_alternate()` / `mr_ch32_gpio_pin_release()` 管理；TMR 与 PWM 通过 `mr_ch32_timer_claim()` 互斥认领定时器实例（重复认领返回 `-MR_EBUSY`），并共用 `mr_ch32_timer_make_period()`、`mr_ch32_timer_set_reload()` 与 `mr_ch32_timer_make_pulse()` 进行时基量化（中央对齐 PWM 计入两次计数行程）。
+
+**资源归属**：板级负责时钟树与 `SystemCoreClock`、时钟使能与 AFIO 重映射回调、向量表、ld 脚本与外部 PHY/总线初始化；平台后端负责寄存器配置、引脚复用接管与中断事件分发。
+
+各外设的 `compatible`、属性与运行语义见下文对应章节。
 
 ## Cache
 
