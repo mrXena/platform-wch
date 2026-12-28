@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "CH32 platform support for mrX"
 authors = ["MacRsh"]
 license = "Apache-2.0"
-repository = "https://github.com/Mac-Rsh/mrX-platform-wch"
+repository = "https://github.com/mrXena/platform-wch"
 
 [install]
 exclusive = "platform"

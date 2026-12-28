@@ -24,20 +24,20 @@ PR 检查 CH32V003；推送到 `main`、`master` 或 `develop`、每日定时（
 CH32V003、CH32V203RBT6 和 CH32V307。PR、push 与默认手动运行使用固定 WCH EVT
 版本，每日定时与手动勾选 `upstream_sdk`（本地加 `--upstream-sdk`）使用官方仓库默认分支最新
 `HEAD`
-检查上游兼容性；本地命令见 [CI 说明](https://github.com/Mac-Rsh/mrX/blob/develop/ci/README.md#4-芯片平台编译检查)。
+检查上游兼容性；本地命令见 [CI 说明](https://github.com/mrXena/mrX/blob/develop/ci/README.md#4-芯片平台编译检查)。
 
 1. 在包含 `scripts/__main__.py` 的 mrX 目录运行下列命令，然后在 Platform 菜单选择
    SDK。启用片上驱动时，添加板级 HardTree 节点并用 `htc -i` 生成 `mr_hardgen.h`。
 
    ```powershell
-   python scripts package install https://github.com/Mac-Rsh/mrX-platform-wch.git --ref v1.0.0 --path ch32
+   python scripts package install https://github.com/mrXena/platform-wch.git --ref v1.0.0 --path ch32
    python ./scripts kconfig
    ```
 
 2. 在 MounRiver Studio 或其他使用 WCH RISC-V GCC 的工程中，沿用目标芯片的 EVT
    启动文件、`SystemInit`、型号宏和编译选项。将 EVT 的 Core、Peripheral/inc 和包含
    `system_ch32*.h`
-   的目录加入头文件搜索路径。按 [mrX 接入指南](https://github.com/Mac-Rsh/mrX/blob/develop/document/usage.md)
+   的目录加入头文件搜索路径。按 [mrX 接入指南](https://github.com/mrXena/mrX/blob/develop/document/usage.md)
    加入框架源码与 `platform/` 下的已安装源码。使用芯片对应的 `-march` 与 `-mabi`
    ，工具链须支持 `interrupt("WCH-Interrupt-fast")`。V00x 可使用 mrX 内置的中断屏蔽式原子操作。
 
