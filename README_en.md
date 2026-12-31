@@ -15,9 +15,9 @@ The [mrX](https://github.com/mrXena/mrX) port for WCH CH32 RISC-V devices
 selects an EVT family in Kconfig. HardTree describes the pins and peripherals
 available on your board.
 
-[Capabilities](#capabilities) · [Quick start](#quick-start) · [Peripheral guide](#peripheral-guide) · [Troubleshooting](#troubleshooting) · [Local checks and CI](#local-checks-and-ci)
+[Quick Start](#quick-start) · [Documentation](documents/README.md) · [Local checks and CI](#local-checks-and-ci)
 
-## Architecture
+## Architecture Overview
 
 ```text
 Application -> mrX kernel / driver APIs
@@ -29,7 +29,19 @@ Application -> mrX kernel / driver APIs
              WCH EVT + QingKe core
 ```
 
-## Repository layout
+## Key Features
+
+| Area          | WCH CH32                                                                           |
+|---------------|------------------------------------------------------------------------------------|
+| EVT families  | CH32V00x, VM00X, V10x, V20x, V205, V30x and V4x7                                   |
+| Core          | SysTick, critical sections, fast interrupts and diagnostics                        |
+| Peripherals   | GPIO / EXTI, UART, I2C, SPI, ADC, DAC, DMA, timers and PWM                         |
+| Device limits | Flash, Ethernet and IWDG / WWDG capabilities vary with the device and EVT release. |
+
+Availability depends on the device, package, SDK and wiring. Start with a build
+fixture: [ch32v003](ci/ch32/ch32v003.hts) · [ch32v203](ci/ch32/ch32v203.hts) · [ch32v307](ci/ch32/ch32v307.hts)
+
+## Directory Structure
 
 ```text
 platform-wch/
@@ -43,19 +55,7 @@ platform-wch/
 └── ci/run.py              # Local CI entry point
 ```
 
-## Capabilities
-
-| Area          | WCH CH32                                                                           |
-|---------------|------------------------------------------------------------------------------------|
-| EVT families  | CH32V00x, VM00X, V10x, V20x, V205, V30x and V4x7                                   |
-| Core          | SysTick, critical sections, fast interrupts and diagnostics                        |
-| Peripherals   | GPIO / EXTI, UART, I2C, SPI, ADC, DAC, DMA, timers and PWM                         |
-| Device limits | Flash, Ethernet and IWDG / WWDG capabilities vary with the device and EVT release. |
-
-Availability depends on the device, package, SDK and wiring. Start with a build
-fixture: [ch32v003](ci/ch32/ch32v003.hts) · [ch32v203](ci/ch32/ch32v203.hts) · [ch32v307](ci/ch32/ch32v307.hts)
-
-## Quick start
+## Quick Start
 
 ### 1. Install the port
 
@@ -147,7 +147,7 @@ python ci/run.py --list
 python ci/run.py --mrx ../mrX --job ch32v003
 ```
 
-## Documentation
+## Documentation Navigation
 
 - [Package and documentation index](documents/README.md)
 - [WCH CH32 · Port guide (Chinese)](ch32/README.md) · [Kconfig](ch32/include/platform/Kconfig) · [package.toml](ch32/package.toml)

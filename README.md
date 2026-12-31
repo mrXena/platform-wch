@@ -13,7 +13,7 @@
 
 面向 WCH CH32 RISC-V 芯片的 [mrX](https://github.com/mrXena/mrX) 平台包。在同一套驱动接口下，通过 Kconfig 选择 EVT 系列，使用 HardTree 描述封装实际引出的引脚和外设。
 
-[支持范围](#支持范围) · [快速开始](#快速开始) · [外设指南](#外设指南) · [常见问题](#常见问题) · [本地验证与持续集成](#本地验证与持续集成)
+[快速开始](#快速开始) · [文档目录](documents/README.md) · [本地验证与持续集成](#本地验证与持续集成)
 
 ## 架构概览
 
@@ -26,6 +26,17 @@ Application -> mrX kernel / driver APIs
                       |
              WCH EVT + QingKe core
 ```
+
+## 核心特性
+
+| 模块       | WCH CH32                                                     |
+|------------|--------------------------------------------------------------|
+| SDK 选项   | CH32V00x、VM00X、V10x、V20x、V205、V30x、V4x7                |
+| 时钟与中断 | SysTick、临界区、快速中断、诊断输出                          |
+| 片上外设   | GPIO / EXTI、UART、I2C、SPI、ADC、DAC、DMA、定时器、PWM      |
+| 型号相关   | Flash、Ethernet、IWDG / WWDG 等能力取决于具体芯片及 EVT 版本 |
+
+具体可用资源由芯片型号、封装、SDK 和板级接线决定。可从这些编译样例开始：[ch32v003](ci/ch32/ch32v003.hts) · [ch32v203](ci/ch32/ch32v203.hts) · [ch32v307](ci/ch32/ch32v307.hts)
 
 ## 目录结构
 
@@ -40,17 +51,6 @@ platform-wch/
 ├── ci/ch32/               # SDK 编译脚本与板级样例
 └── ci/run.py              # 本地测试入口
 ```
-
-## 支持范围
-
-| 模块       | WCH CH32                                                     |
-|------------|--------------------------------------------------------------|
-| SDK 选项   | CH32V00x、VM00X、V10x、V20x、V205、V30x、V4x7                |
-| 时钟与中断 | SysTick、临界区、快速中断、诊断输出                          |
-| 片上外设   | GPIO / EXTI、UART、I2C、SPI、ADC、DAC、DMA、定时器、PWM      |
-| 型号相关   | Flash、Ethernet、IWDG / WWDG 等能力取决于具体芯片及 EVT 版本 |
-
-具体可用资源由芯片型号、封装、SDK 和板级接线决定。可从这些编译样例开始：[ch32v003](ci/ch32/ch32v003.hts) · [ch32v203](ci/ch32/ch32v203.hts) · [ch32v307](ci/ch32/ch32v307.hts)
 
 ## 快速开始
 
