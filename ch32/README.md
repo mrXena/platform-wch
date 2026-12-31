@@ -1,57 +1,61 @@
 # WCH CH32 平台适配
 
-面向 WCH CH32 RISC-V 芯片的 [mrX](https://github.com/mrXena/mrX) 平台包。在同一套驱动接口下，通过 Kconfig 选择 EVT 系列，使用 HardTree 描述封装实际引出的引脚和外设。
-
-[支持范围](#支持范围) · [快速开始](#快速开始) · [外设指南](#外设指南) · [常见问题](#常见问题) · [本地验证与持续集成](#本地验证与持续集成)
+面向 WCH CH32 RISC-V 芯片的 [mrX](https://github.com/mrXena/mrX) 平台包，通过 Kconfig 选择 EVT 系列，并使用 HardTree 描述封装实际引出的引脚与外设。
 
 ## 支持范围
 
-| 模块       | WCH CH32                                                     |
-|------------|--------------------------------------------------------------|
-| SDK 选项   | CH32V00x、VM00X、V10x、V20x、V205、V30x、V4x7                |
-| 时钟与中断 | SysTick、临界区、快速中断、诊断输出                          |
-| 片上外设   | GPIO / EXTI、UART、I2C、SPI、ADC、DAC、DMA、定时器、PWM      |
-| 型号相关   | Flash、Ethernet、IWDG / WWDG 等能力取决于具体芯片及 EVT 版本 |
+| 模块 | WCH CH32 |
+|:---|:---|
+| SDK 选项 | CH32V00x、VM00X、V10x、V20x、V205、V30x、V4x7 |
+| 时钟与中断 | SysTick、临界区、快速中断、诊断输出 |
+| 片上外设 | GPIO / EXTI、UART、I2C、SPI、ADC、DAC、DMA、定时器、PWM |
+| 型号相关 | Flash、Ethernet、IWDG / WWDG 等能力取决于具体芯片及 EVT 版本 |
 
-具体可用资源由芯片型号、封装、SDK 和板级接线决定。可从这些编译样例开始：[ch32v003](https://github.com/mrXena/platform-wch/blob/main/ci/ch32/ch32v003.hts) · [ch32v203](https://github.com/mrXena/platform-wch/blob/main/ci/ch32/ch32v203.hts) · [ch32v307](https://github.com/mrXena/platform-wch/blob/main/ci/ch32/ch32v307.hts)
+具体可用资源由芯片型号、封装、SDK 和板级接线决定。编译样例：[ch32v003](https://github.com/mrXena/platform-wch/blob/main/ci/ch32/ch32v003.hts) · [ch32v203](https://github.com/mrXena/platform-wch/blob/main/ci/ch32/ch32v203.hts) · [ch32v307](https://github.com/mrXena/platform-wch/blob/main/ci/ch32/ch32v307.hts)
 
 ## 快速开始
 
-### 1. 安装平台包
+- **前置条件**：Python 3.11+、Git、已有 WCH EVT 工程及 WCH RISC-V GCC 工具链。
+- **执行位置**：第 1～4 步在 **`mrX/` 根目录**执行；一个工程只能安装一个平台包，切换前先卸载原平台。
 
-准备 Python 3.11+、Git 和板级工程。在 mrX `develop` 根目录执行。一个工程只能安装一个平台，切换前先卸载原平台。
+### 1. 安装主机工具依赖
 
 ```bash
 python -m pip install -r scripts/requirements.txt
+```
+
+### 2. 安装 CH32 平台包
+
+```bash
 python scripts package install https://github.com/mrXena/platform-wch.git --ref main --path ch32
-python scripts package status wch,ch32 --check
+```
+
+> 团队工程可将依赖合并到 `packages.toml`（建议将 `main` 替换为已验证的提交 SHA），后续只需执行 `python scripts package sync`：
+>
+> ```toml
+> [packages]
+> "wch,ch32" = { git = "https://github.com/mrXena/platform-wch.git", path = "ch32", ref = "main" }
+> ```
+
+### 3. 配置 Kconfig 与工程资源归属
+
+```bash
 python scripts kconfig
 ```
 
-安装后可离线查阅 `platform/README.md`。团队工程可将以下依赖合并到 `packages.toml`，用已验证的提交 ID 替换 `main`，再执行 `python scripts package sync`。
+在 Kconfig 的 `Platform` 菜单选择与板级工程匹配的 WCH EVT SDK：
 
-```toml
-[packages]
-"wch,ch32" = { git = "https://github.com/mrXena/platform-wch.git", path = "ch32", ref = "main" }
-```
-
-### 2. 配置工程与资源归属
-
-在 Kconfig 的 `Platform` 菜单选择与板级工程匹配的 WCH EVT SDK。
-
-| Kconfig            | WCH EVT SDK                                                                     | 设备头文件   |
-|--------------------|---------------------------------------------------------------------------------|--------------|
-| `MR_USE_CH32V00X`  | [CH32V003](https://github.com/openwch/ch32v003)                                 | `ch32v00x.h` |
+| Kconfig | WCH EVT SDK | 设备头文件 |
+|:---|:---|:---|
+| `MR_USE_CH32V00X` | [CH32V003](https://github.com/openwch/ch32v003) | `ch32v00x.h` |
 | `MR_USE_CH32VM00X` | [CH32V002/004/005/006/007](https://github.com/openwch/ch32v002_004_005_006_007) | `ch32v00X.h` |
-| `MR_USE_CH32V10X`  | [CH32V103](https://github.com/openwch/ch32v103)                                 | `ch32v10x.h` |
-| `MR_USE_CH32V20X`  | [CH32V20x](https://github.com/openwch/ch32v20x)                                 | `ch32v20x.h` |
-| `MR_USE_CH32V205`  | [CH32V205 / CH32V203CCT6](https://www.wch.cn/downloads/CH32V205EVT_ZIP.html)    | `ch32v205.h` |
-| `MR_USE_CH32V30X`  | [CH32V30x](https://github.com/openwch/ch32v307)                                 | `ch32v30x.h` |
-| `MR_USE_CH32V4X7`  | [CH32V407 / CH32V467](https://github.com/openwch/ch32v407_ch32v467)             | `ch32v4x7.h` |
+| `MR_USE_CH32V10X` | [CH32V103](https://github.com/openwch/ch32v103) | `ch32v10x.h` |
+| `MR_USE_CH32V20X` | [CH32V20x](https://github.com/openwch/ch32v20x) | `ch32v20x.h` |
+| `MR_USE_CH32V205` | [CH32V205 / CH32V203CCT6](https://www.wch.cn/downloads/CH32V205EVT_ZIP.html) | `ch32v205.h` |
+| `MR_USE_CH32V30X` | [CH32V30x](https://github.com/openwch/ch32v307) | `ch32v30x.h` |
+| `MR_USE_CH32V4X7` | [CH32V407 / CH32V467](https://github.com/openwch/ch32v407_ch32v467) | `ch32v4x7.h` |
 
 板级 EVT 工程选择对应的设备宏。板级 HTS 按实际芯片和封装声明外设实例、引脚、IRQ 和 DMA 请求。每个物理控制器只声明一个节点，IRQ 编号与处理函数按 EVT 启动向量成对填写。
-
-当前平台提供 SysTick、高分辨率时钟、中断临界区、诊断输出和断言端口。片上驱动按 mrX 已有驱动类别接入，实际实例由芯片型号、封装和板级 HardTree 决定。
 
 #### 启动与时钟
 
@@ -59,7 +63,7 @@ python scripts kconfig
 
 EVT 启动代码完成 `SystemInit` 后进入 `main()`。先初始化诊断通道，再调用 `mr_user_init()`。mrX 接管 `SysTick_Handler` 和 SysTick 寄存器，应用须移除同名处理函数。保持 `SystemCoreClock` 与实际主频一致，使用 mrX 延时接口，避免 EVT 的 `Delay_Us` 和 `Delay_Ms` 重配计数器。
 
-CH32V003 只有 2 KiB SRAM。使用内置堆时，通用配置的 4096 字节堆超出芯片容量。按板级内存预算缩小 `MR_CFG_HEAP_SIZE`，并为静态数据和栈预留空间。V00x、VM00X、V205 和 V4x7 的 SysTick 计数器为 32 位，连续两次 SysTick 中断服务的间隔应短于一个计数回绕周期（48 MHz 下约 89 秒，200 MHz 下约 21 秒）。启用 `MR_USE_IRQ_DEFER` 时，由应用主循环调用 `mr_irq_defer_execute()`。
+CH32V003 只有 2 KiB SRAM。使用内置堆时，按板级内存预算缩小 `MR_CFG_HEAP_SIZE`，并为静态数据和栈预留空间。V00x、VM00X、V205 和 V4x7 的 SysTick 计数器为 32 位，连续两次 SysTick 中断服务的间隔应短于一个计数回绕周期（48 MHz 下约 89 秒，200 MHz 下约 21 秒）。启用 `MR_USE_IRQ_DEFER` 时，由应用主循环调用 `mr_irq_defer_execute()`。
 
 CH32V006F4U6 使用 VM00X SDK 的 `CH32V006` 选择，板级链接脚本使用 16 KiB CodeFlash 和 4 KiB SRAM，内部 Flash 节点的 `wch,flash-limit` 填写 `<16384>`。该型号只声明 USART1 节点。其余 V006 型号的 CodeFlash 为 62 KiB、SRAM 为 8 KiB。[CH32V006 数据手册，型号资源表和表 2-1-2](https://ch32-riscv-ug.github.io/CH32V006/datasheet_zh/CH32V006DS0.PDF)
 
@@ -95,17 +99,20 @@ V4x7 可接入本页列出的驱动类别，包括 GPIO、USART、SPI、I2C、TM
 
 在平台 Kconfig 中打开 `MR_USE_ICACHE` 后，可以通过 `mr_port_icache_invalidate()` 和 `mr_port_icache_invalidate_all()` 执行本核取指同步。非空区间和全局操作均执行 `fence.i`，使本核后续取指看到已对本核可见的代码写入。区间操作不需要地址对齐，长度为 0 时直接返回成功。`mr_port_icache_line_size()` 返回 0，`mr_port_icache_enable()` 和 `mr_port_icache_disable()` 返回 `-MR_ENOSYS`。该配置默认关闭。
 
-### 3. 描述外设并构建
+### 4. 描述外设并生成头文件
 
-下面是 [ch32v003.hts](https://github.com/mrXena/platform-wch/blob/main/ci/ch32/ch32v003.hts) 中的 GPIO 节点。启用 `MR_USE_DRIVER_GPIO` 后，将节点加入 `board.hts` 的根节点内，按板级资源调整端口、掩码或回调。
+下面是 [ch32v003.hts](https://github.com/mrXena/platform-wch/blob/main/ci/ch32/ch32v003.hts) 中的 GPIO 节点。启用 `MR_USE_DRIVER_GPIO` 后，将节点加入 `board.hts` 的根节点内并按板级资源调整：
 
 ```dts
 gpio_d: gpio-d {
+    /* 绑定 CH32 GPIO 驱动，并在早期阶段自动初始化 */
     compatible = "wch,ch32-gpio";
     status = "early";
+    /* EVT 端口句柄、时钟使能掩码与 EXTI 端口源编号（D=3） */
     wch,gpiox = GPIOD;
     wch,clock-mask = RCC_IOPDEN;
     wch,port-source = <3>;
+    /* 当前封装实际引出的引脚掩码与允许使用 EXTI 的引脚掩码 */
     exist-mask = <0x64>;
     wch,exti-mask = <0x04>;
 };
@@ -115,7 +122,25 @@ gpio_d: gpio-d {
 python scripts htc -i board.hts --require-binding --strict-bindings
 ```
 
-把 `include/` 加入搜索路径，将框架和安装后 `platform/` 下的源码纳入同一工程。使用 GNU ld 时，对实际链接脚本执行 `python scripts sections -i <脚本路径>`，保留原有内存布局。
+### 5. 纳入构建并在 `main()` 启动
+
+将 `<mrX>/include` 加入搜索路径，把框架和安装后 `platform/` 下的 `.c` 源码纳入同一工程直接链接。使用 GNU ld 时执行 `python scripts sections -i <脚本路径>` 保留原有内存布局。随后在 `SystemInit()` 与诊断通道初始化完成后调用一次 `mr_user_init()`：
+
+```c
+#include <mrX.h>
+
+int main(void) {
+    /* 1. 完成系统时钟与诊断串口初始化 */
+    SystemInit();
+
+    /* 2. 初始化 mrX 平台、内核服务与注册的 initcall */
+    mr_user_init();
+
+    /* 3. 进入应用主循环 */
+    while (1) {
+    }
+}
+```
 
 ## 外设指南
 
